@@ -5,13 +5,13 @@
 #   sh drivers/mali/mali.sh       on Linux only: a part of the driver is OpenCL, compiled by tools that are built first for the computer
 # Needed: what ../mesa/mesa.sh needs, git, pkg-config, and for these tools LLVM, clang, libclc, SPIRV-Tools and the SPIR-V translator with their headers (.github/actions/parts/action.yml)
 set -e; cd "$(dirname "$0")"; H=$PWD; R=$(cd "$H/../.." && pwd); cd "$R"; . tools/env.sh; S=$(cd "$SYSROOT" && pwd); mkdir -p build/mali; W=$R/build/mali
-MESA=5a07217f034b3e50d8c7c7794f97a2df1742613b; KBASE=74878b127b3bfddaae68a6dc79d028208934a5ea; DRM=libdrm-2.4.125
+MESA=3d8cf514edb55209111fbda3dbc6d6cb48717af0; KBASE=d0de63ca18d462d42944ab7d0cccc6fb4c5551ac; DRM=libdrm-2.4.125
 OC=$(dirname "$LLD")/rust-objcopy; mkdir -p "$W/bin" "$W/lib"; ln -sf "$LLD" "$W/bin/ld.lld"; cp drivers/mesa/gnuar "$W/bin/"; chmod 755 "$W/bin/gnuar"
 get() { for i in 1 2 3; do git -C "$1" fetch -q --depth 1 $4 "$2" "$3" && return; sleep 15; done; return 1; }
 export GIT_AUTHOR_NAME=msh GIT_AUTHOR_EMAIL=msh@localhost GIT_COMMITTER_NAME=msh GIT_COMMITTER_EMAIL=msh@localhost
 if [ ! -d "$W/kbase/patches" ]; then rm -rf "$W/kbase"; git init -q "$W/kbase"; git -C "$W/kbase" remote add origin https://github.com/zenithblue-oss/panvk-kbase-android.git; git -C "$W/kbase" sparse-checkout set patches scripts; get "$W/kbase" origin $KBASE --filter=blob:none; git -C "$W/kbase" checkout -q $KBASE; fi
 if [ ! -d "$W/mesa" ]; then rm -rf "$W/mesa.new"; git init -q "$W/mesa.new"; get "$W/mesa.new" https://gitlab.freedesktop.org/mesa/mesa.git $MESA; git -C "$W/mesa.new" checkout -q $MESA
-  sh "$W/kbase/scripts/prepare-rc5-tree.sh" --mesa "$W/mesa.new"
+  git -C "$W/mesa.new" apply "$W/kbase/patches/mesa-27"/00[0-9][0-9]-*.patch
   # of the patch for Turnip and zink, what every driver needs here
   awk '/^diff /{ on=0; next } /^--- /{ on=$2 ~ /^a\/(meson\.build|src\/compiler\/spirv\/spirv_to_nir\.c|src\/util\/(compress|disk_cache_os|log)\.c|src\/vulkan\/runtime\/vk_device\.c)$/ } on' drivers/mesa/mesa.patch > "$W/common.patch"; [ "$(grep -c '^--- ' "$W/common.patch")" = 6 ] || { echo "mesa.patch no longer has the six parts that the Mali driver needs too"; exit 1; }; patch -s -p1 -d "$W/mesa.new" < "$W/common.patch"
   [ ! -f "$H/mali.patch" ] || patch -s -p1 -d "$W/mesa.new" < "$H/mali.patch"; mv "$W/mesa.new" "$W/mesa"; fi
