@@ -1,5 +1,7 @@
 package droidmony
 
+// hareth-z fork: Mali-G57 fixes and the Android-apps bridge.
+
 /** What Mesa needs in the environment before HarmonyOS starts. */
 object Graphics {
     fun environment(soc: String, mali: Boolean, adrenoHint: () -> Int): Map<String, String> = when {
