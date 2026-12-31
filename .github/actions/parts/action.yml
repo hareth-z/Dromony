@@ -76,6 +76,9 @@ runs:
         for i in 1 2 3; do git -C "$M" fetch -q --depth 1 https://gitlab.freedesktop.org/mesa/mesa.git "$C" && break; sleep 20; done
         MESA=$M sh drivers/mesa/mesa.sh
         rm -rf "$M" build/mesa
+    - name: Install bindgen
+      shell: bash
+      run: cargo install bindgen-cli --locked
     - name: Driver for Mali
       if: ${{ !cancelled() }}
       shell: bash
