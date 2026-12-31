@@ -10,7 +10,7 @@ object Graphics {
         mali && (soc == "Tensor G3" || soc == "Tensor G4") -> mapOf("PANVK_KBASE_TILER_IR" to "0")
         // Helio G99 / Mali-G57 (Valhall v9 Job Manager): the JM driver's default
         // PANVK_OVERLAP corrupts small cached textures (clock digits, icons).
-        mali && soc == "MT6789" -> mapOf("PANVK_KBASE_USER_CACHE_SYNC" to "1", "PANVK_KBASE_IMPORT_SYNC" to "1")
+        mali && soc == "MT6789" -> mapOf("PANVK_KBASE_UNCACHED_HEAP" to "1", "PANVK_KBASE_TILER_IR" to "0")
         adrenoHint() == 1 -> mapOf("FD_DEV_FEATURES" to "enable_tp_ubwc_flag_hint=1")
         else -> emptyMap()
     }
