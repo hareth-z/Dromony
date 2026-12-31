@@ -40,12 +40,7 @@ jobs:
       - run: sh tools/check.sh
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
   app:
-      - name: Keep one signing key for this fork
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/debug.jks
-          key: fork-signing-key-v1    
-name: App and tests
+    name: App and tests
     needs: rules
     if: needs.rules.outputs.only_texts != 'yes'
     runs-on: ubuntu-24.04
@@ -65,6 +60,11 @@ name: App and tests
       - uses: ./.github/actions/parts
         with:
           cache: ${{ inputs.cache }}
+      - name: Keep one signing key for this fork
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/debug.jks
+          key: fork-signing-key-v1
       - name: App and tests
         id: app
         run: |
